@@ -5,6 +5,7 @@ import csv
 import ctypes
 from ctypes import wintypes
 import hashlib
+import json
 from pathlib import Path
 import shutil
 
@@ -72,15 +73,21 @@ def main():
     parser.add_argument('--source', type=Path, default=Path.cwd())
     parser.add_argument('--destination', type=Path, required=True)
     parser.add_argument('--include-recommended', action='store_true')
+    parser.add_argument('--include-benchmark', action='store_true')
     args = parser.parse_args()
     source, dest = args.source.resolve(), args.destination.resolve()
     if source == dest:
         raise ValueError('Source and destination must differ')
     with (source / HANDOVER / 'MANUAL_TRANSFER_MANIFEST.csv').open(newline='', encoding='utf-8') as stream:
         files = list(csv.DictReader(stream))
+    benchmark = set()
+    if args.include_benchmark:
+        config_root = source if args.mode == 'stage' else dest
+        config = json.loads((config_root / HANDOVER / 'BENCHMARK_CONFIGURATION.json').read_text(encoding='utf8'))
+        benchmark = {config[k]['path'] for k in ('packets', 'starting_registry', 'concept_registry')}
     count = total = 0
     for row in files:
-        if row['category'] == 'recommended' and not args.include_recommended:
+        if row['category'] == 'recommended' and not args.include_recommended and row['relative_path'] not in benchmark:
             continue
         origin = Path(row['source_path']) if args.mode == 'stage' else safe(source, row['relative_path'])
         target = safe(dest, row['relative_path'])

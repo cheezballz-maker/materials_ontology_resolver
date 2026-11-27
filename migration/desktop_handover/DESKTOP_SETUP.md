@@ -4,7 +4,7 @@ Use a local NTFS directory on the desktop's NVMe SSD. The commands use `D:\Mater
 
 ## 1. Stage the files on the laptop
 
-Use a company-approved encrypted transfer disk. In the laptop workspace root, close registry writers and stage the mandatory artifacts. Add `--include-recommended` to stage the private historical material and the three benchmark inputs. The script checks every file and stops if it sees an active write handle, a SQLite sidecar, or an existing destination with different bytes.
+Use a company-approved encrypted transfer disk. In the laptop workspace root, close registry writers and stage the mandatory artifacts. Add `--include-benchmark` for only the three benchmark inputs, or `--include-recommended` for the benchmark and private historical material. The script checks every file and stops if it sees an active write handle, a SQLite sidecar, or an existing destination with different bytes.
 
 ```powershell
 python -B -m migration.desktop_handover.transfer stage --destination 'E:\MaterialsTransfer'
@@ -23,7 +23,7 @@ $TransferRoot = 'E:\MaterialsTransfer'
 $ProjectRoot = 'D:\Materials\resolver'
 $Handover = 'migration\desktop_handover'
 $State = Get-Content -LiteralPath (Join-Path $TransferRoot "$Handover\GIT_STATE.json") -Raw | ConvertFrom-Json
-git clone --branch $State.branch $State.repository_url $ProjectRoot
+git clone -c core.longpaths=true --branch $State.branch $State.repository_url $ProjectRoot
 Set-Location -LiteralPath $ProjectRoot
 git switch --detach $State.commit_sha
 if ((git rev-parse HEAD) -ne $State.commit_sha) { throw 'Wrong resolver commit' }
@@ -41,13 +41,13 @@ The published source preserves the validated file bytes. Keep its Git line-endin
 
 ## 3. Restore the private files and the OPSIN fork
 
-Use the same recommended-transfer switch you used on the laptop. A benchmark comparison requires the recommended files identified in `BENCHMARK_CONFIGURATION.json`.
+Repeat the same optional transfer switch you used on the laptop. A benchmark comparison requires the three files identified in `BENCHMARK_CONFIGURATION.json`.
 
 ```powershell
 & $Py -B -m migration.desktop_handover.transfer restore --source $TransferRoot --destination $ProjectRoot
 $Opsin = Join-Path $ProjectRoot 'canonical_registry\stage_d\ontology_conformance_v1\opsin_fork'
 $Bundle = Join-Path $ProjectRoot "$Handover\frozen\opsin-resolver-lanostane-v1.bundle"
-git clone --branch resolver-lanostane-v1 $Bundle $Opsin
+git clone -c core.longpaths=true --branch resolver-lanostane-v1 $Bundle $Opsin
 if ((git -C $Opsin rev-parse HEAD) -ne 'c0f166e1f30f94593ce1281b3b81613941bbf1f6') { throw 'Wrong OPSIN source revision' }
 ```
 
