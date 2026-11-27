@@ -11,7 +11,8 @@
                                                                 owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.owl> ;
                                                                 rdfs:comment "Domain-agnostic Substance Ontology aligned with BFO 2020. This version defines the canonical Substance identity framework, molecular Substance hierarchy, core Alias/Identifier/Structure semantics, selected identifier systems, material properties, and application-domain ingredient concepts."@en ;
                                                                 rdfs:label "Substance Ontology"@en ;
-                                                                owl:versionInfo "0.2.0" .
+                                                                owl:versionIRI <urn:webprotege:ontology:2f93bcd3-5905-4dd8-9df9-3d50544f97f9:0.8.0> ;
+                                                                owl:versionInfo "0.8.0" .
 
 #################################################################
 #    Object Properties
@@ -263,6 +264,13 @@
                 rdfs:label "Ingredient role"@en .
 
 
+###  urn:webprotege:ontology:2f93bcd3-5905-4dd8-9df9-3d50544f97f9#InorganicMaterial
+:InorganicMaterial rdf:type owl:Class ;
+                   rdfs:subClassOf :Material ;
+                   rdfs:comment "A material classified as inorganic, including extended inorganic solids."@en ;
+                   rdfs:label "Inorganic material"@en .
+
+
 ###  urn:webprotege:ontology:2f93bcd3-5905-4dd8-9df9-3d50544f97f9#InorganicMolecularSubstance
 :InorganicMolecularSubstance rdf:type owl:Class ;
                              rdfs:subClassOf :MolecularSubstance ;
@@ -274,6 +282,7 @@
 :Material rdf:type owl:Class ;
           rdfs:subClassOf <http://purl.obolibrary.org/obo/BFO_0000040> ;
           rdfs:comment "A material entity represented within the materials/substance knowledge model."@en ;
+          owl:disjointWith :Application ;
           rdfs:label "Material"@en .
 
 
@@ -281,6 +290,13 @@
 :Measurement rdf:type owl:Class ;
              rdfs:comment "A value or observation associated with a property, potentially under specified conditions."@en ;
              rdfs:label "Measurement"@en .
+
+
+###  urn:webprotege:ontology:2f93bcd3-5905-4dd8-9df9-3d50544f97f9#MetallicMaterial
+:MetallicMaterial rdf:type owl:Class ;
+                  rdfs:subClassOf :Material ;
+                  rdfs:comment "A material that is a metal or an alloy."@en ;
+                  rdfs:label "Metallic material"@en .
 
 
 ###  urn:webprotege:ontology:2f93bcd3-5905-4dd8-9df9-3d50544f97f9#MeltingPoint
@@ -318,6 +334,13 @@
                   rdfs:label "Physical property"@en .
 
 
+###  urn:webprotege:ontology:2f93bcd3-5905-4dd8-9df9-3d50544f97f9#PolymericMaterial
+:PolymericMaterial rdf:type owl:Class ;
+                   rdfs:subClassOf :Material ;
+                   rdfs:comment "A material whose defining structure is polymeric."@en ;
+                   rdfs:label "Polymeric material"@en .
+
+
 ###  urn:webprotege:ontology:2f93bcd3-5905-4dd8-9df9-3d50544f97f9#Property
 :Property rdf:type owl:Class ;
           rdfs:comment "A physically measurable characteristic of a Substance or material that is relevant to its behavior, performance, or application."@en ;
@@ -347,7 +370,7 @@
 ###  urn:webprotege:ontology:2f93bcd3-5905-4dd8-9df9-3d50544f97f9#Substance
 :Substance rdf:type owl:Class ;
            rdfs:subClassOf :Material ;
-           rdfs:comment "A canonical, reusable material identity that can be referred to independently across sources and is not dependent on a particular supplier, commercial product, application, batch, sample, formulation, or source document. Chemically or materially distinct recognized forms may constitute distinct Substance identities when the distinction is significant to the identity being represented."@en ;
+           rdfs:comment "A canonical, reusable exact chemical identity, sufficiently specified and validated within the supported identity domain, independent of supplier, product, application, batch, sample, formulation and source document. Admission requires a valid chemical interpretation, sufficient specification of applicable identity dimensions, absence of unresolved contradictions, complete duplicate comparison and successful validation under the applicable identity policy. Parser success alone is insufficient. Chemically distinct recognized forms remain distinct when significant to that identity."@en ;
            rdfs:label "Substance"@en .
 
 
@@ -421,3 +444,63 @@
     rdfs:label "ChEBI ID"@en ;
     rdfs:comment "An Identifier assigned within the Chemical Entities of Biological Interest (ChEBI) resource to a ChEBI entity."@en ,
         "Mapping a ChEBI entity to a canonical Substance requires validation of the referent and semantic granularity."@en .
+
+# Graph-grounded molecular meanings (0.5.0).
+# ChemicalConcept uses rdfs:label for its preferred label and SKOS altLabel
+# as an optional alternative label. SKOS is not imported.
+
+<urn:webprotege:ontology:2f93bcd3-5905-4dd8-9df9-3d50544f97f9>
+    rdfs:comment "Version 0.5.0 restricts ChemicalConcept to validated molecular definitions with explicit underspecification. Broad families and functional-group categories are excluded. Existing validated relationships retain their meanings."@en .
+
+<http://www.w3.org/2004/02/skos/core#altLabel> a owl:AnnotationProperty .
+
+:ChemicalConcept a owl:Class ;
+    rdfs:subClassOf bfo:0000031 ;
+    owl:disjointWith :Substance ;
+    rdfs:label "Chemical concept"@en ;
+    rdfs:comment "A reusable, domain-independent information concept representing a validated molecular graph or formally constrained molecular interpretation with explicit known constraints, unspecified identity dimensions and reproducible comparison semantics."@en ;
+    rdfs:comment "A ChemicalConcept requires a validated molecular foundation and supported equivalence, distinction and unresolved comparison semantics. Broad families, functional-group categories, open-ended patterns and unqualified mixtures are excluded. Recognized ambiguity alone does not justify admission. Defining constraints determine scope independently of known Substance members. Labels must preserve those constraints and do not establish a Substance Alias."@en .
+
+:hasNarrowerConcept a owl:ObjectProperty ;
+    owl:inverseOf :hasBroaderConcept ;
+    rdfs:domain :ChemicalConcept ;
+    rdfs:range :ChemicalConcept ;
+    rdfs:label "Has narrower chemical concept"@en ;
+    rdfs:comment "Relates a chemical concept to a narrower chemical concept when every chemical identity satisfying the narrower concept also satisfies the broader concept. Known defining constraints must be preserved. This assertion does not imply identity, OWL class subsumption, transitivity or completeness."@en .
+
+:hasBroaderConcept a owl:ObjectProperty ;
+    rdfs:domain :ChemicalConcept ;
+    rdfs:range :ChemicalConcept ;
+    rdfs:label "Has broader chemical concept"@en ;
+    rdfs:comment "The inverse of hasNarrowerConcept, relating a molecular chemical concept to a broader validated molecular concept."@en .
+
+:includesSubstance a owl:ObjectProperty ;
+    rdfs:domain :ChemicalConcept ;
+    rdfs:range :Substance ;
+    rdfs:label "Includes substance"@en ;
+    rdfs:comment "Asserts that a canonical Substance satisfies the defining chemical constraints of a chemical concept, after chemical validation. Membership is non-exhaustive; absence does not establish incompatibility. It does not imply identity equivalence or inheritance of material properties."@en .
+
+:mapsToChemicalConcept a owl:ObjectProperty ;
+    rdfs:range :ChemicalConcept ;
+    rdfs:label "Maps to chemical concept"@en ;
+    rdfs:comment "Asserts an established interpretation of a source-specific or application-specific information concept as a particular domain-independent chemical concept. Candidate mappings must not use this property. No domain is specified; use does not infer IngredientConcept. The mapping does not assert identity or exact Substance resolution."@en .
+
+:chemicalConceptIdentifier a owl:DatatypeProperty ;
+    rdfs:domain :ChemicalConcept ;
+    rdfs:range xsd:string ;
+    rdfs:label "Chemical concept identifier"@en ;
+    rdfs:comment "A stable identifier within a chemical concept namespace distinct from canonical Substance identifiers. This property does not specify allocation, uniqueness, or chemical equivalence."@en .
+
+#################################################################
+#    Ingredient mappings and reported source anatomy (0.6.0)
+#################################################################
+
+:mapsToSubstance a owl:ObjectProperty ;
+    rdfs:range :Substance ;
+    rdfs:label "Maps to substance"@en ;
+    rdfs:comment "Relates a source-specific or application-specific concept to a canonical Substance after exact chemical correspondence has been validated. Candidate correspondences do not use this property. Its use does not classify the source concept as an ingredient or imply identity equivalence between a source concept and its target or between source concepts sharing a target."@en .
+
+:sourceAnatomicalStructure a owl:AnnotationProperty ;
+    rdfs:label "Source anatomical structure"@en ;
+    rdfs:comment "Records an externally defined anatomical structure class as the reported source part of a material or of the material described by a concept. The value is a vocabulary class IRI. The annotation does not assert a physical derivation event, taxon, preparation method, chemical composition or canonical identity."@en ;
+    rdfs:seeAlso <https://github.com/Planteome/plant-ontology/releases/tag/v2026-01-09> .

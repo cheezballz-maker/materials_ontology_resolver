@@ -500,10 +500,17 @@ def main():
         </style>
     """)
     st.title("Registry Explorer")
-    section = st.sidebar.radio("Registry", ("Substances", "Chemical Concepts", "Resolve Chemicals"),
+    section = st.sidebar.radio("Registry", ("Substances", "Chemical Concepts", "Resolve Chemicals", "Chemical Review"),
                                key="registry_section")
-    substances = substance_datasets()
     try:
+        if section == "Chemical Review":
+            from canonical_registry.substance_explorer.chemical_review.ui import show_review
+            try:
+                show_review(fields_table=fields_table, show_table=show_table, show_structure=show_structure)
+            except (OSError, sqlite3.Error, ValueError) as exc:
+                st.error(str(exc))
+            return
+        substances = substance_datasets()
         if section == "Resolve Chemicals":
             show_enrichment()
         elif section == "Substances":

@@ -91,3 +91,4 @@ def open_development(directory=DATA, *, create=False):
                     _hash(permit.creation_token))]:
         raise PermissionError("DEVELOPMENT_CAPABILITY_MISMATCH")
     return permit, Registry(doc["concept_database"])
+

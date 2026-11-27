@@ -52,6 +52,10 @@ class RegistrySnapshot:
    or after_canonical_insert._schema_tokens!=obj._schema_tokens
    or after_canonical_insert.sqlite_integrity!=[('ok',)] or after_canonical_insert.foreign_key_errors
   ):raise ValueError('VERIFIED_LOCKED_REGISTRY_SNAPSHOT_REQUIRED')
+  # Reuse only the rows just read under this same transaction while constructing
+  # this snapshot. They are consumed before matching and never retained as a
+  # cross-transaction inventory or as authority for a future canonical absence.
+  obj._capture_canonical_rows=True
   obj.sha256=obj._logical_digest();obj._build_entries(*obj._read_rows(db,after_canonical_insert));obj.assert_unchanged()
   return obj
  def can_reuse_locked(self,db,digest):
@@ -66,17 +70,37 @@ class RegistrySnapshot:
           self._data_version==db.execute('PRAGMA main.data_version').fetchone()[0])
  def _logical_digest(self):
   tables=('substance_identity','substance_alias','substance_identifier','substance_structure','substance_reconciliation')
-  return hashlib.sha256(repr([(t,self._transaction_db.execute('SELECT * FROM '+t+' ORDER BY 1,2').fetchall()) for t in tables]).encode()).hexdigest()
+  values=[];columns={}
+  for t in tables:
+   cursor=self._transaction_db.execute('SELECT * FROM '+t+' ORDER BY 1,2')
+   columns[t]=tuple(c[0] for c in cursor.description)
+   values.append((t,cursor.fetchall()))
+  if getattr(self,'_capture_canonical_rows',False):
+   self._construction_rows=(self._transaction_db,self._transaction_db.total_changes,dict(values),columns)
+   self._capture_canonical_rows=False
+  return hashlib.sha256(repr(values).encode()).hexdigest()
  def _read_rows(self,db,after_canonical_insert=None):
   started=perf_counter();self.timings={}
   self.schema=[dict(type=t,name=n,sql=s) for t,n,s in db.execute('SELECT type,name,sql FROM sqlite_master ORDER BY type,name')]
-  identities=db.execute('SELECT substance_id,preferred_name,identity_status FROM substance_identity ORDER BY substance_id').fetchall()
+  pending=getattr(self,'_construction_rows',None);self._construction_rows=None
+  reuse=bool(pending and pending[0] is db and pending[1]==db.total_changes and self._same_transaction_state(db))
+  def rows(table,names,query):
+   if not reuse:return db.execute(query)
+   positions=[pending[3][table].index(name) for name in names]
+   return (tuple(row[i] for i in positions) for row in pending[2][table])
+  identities=list(rows('substance_identity',('substance_id','preferred_name','identity_status'),'SELECT substance_id,preferred_name,identity_status FROM substance_identity ORDER BY substance_id'))
   aliases=defaultdict(list);identifiers=defaultdict(list);structures=defaultdict(list);indices=defaultdict(list)
-  for sid,a in db.execute('SELECT substance_id,alias FROM substance_alias'):aliases[sid].append(a)
-  for sid,t,v in db.execute('SELECT substance_id,identifier_type,identifier_value FROM substance_identifier'):identifiers[sid].append([t,v])
-  for sid,t,v in db.execute('SELECT substance_id,structure_type,structure_value FROM substance_structure'):structures[sid].append([t,v])
-  for sid,i in db.execute("SELECT substance_id,cuma_index FROM substance_reconciliation WHERE resolution_status='EXACT'"):indices[sid].append(i)
-  self.table_counts={t:db.execute('SELECT count(*) FROM '+t).fetchone()[0] for t in ('substance_identity','substance_alias','substance_identifier','substance_structure','substance_reconciliation')}
+  for sid,a in rows('substance_alias',('substance_id','alias'),'SELECT substance_id,alias FROM substance_alias'):aliases[sid].append(a)
+  for sid,t,v in rows('substance_identifier',('substance_id','identifier_type','identifier_value'),'SELECT substance_id,identifier_type,identifier_value FROM substance_identifier'):identifiers[sid].append([t,v])
+  for sid,t,v in rows('substance_structure',('substance_id','structure_type','structure_value'),'SELECT substance_id,structure_type,structure_value FROM substance_structure'):structures[sid].append([t,v])
+  if reuse:
+   for sid,i,status in rows('substance_reconciliation',('substance_id','cuma_index','resolution_status'),''):
+    if status=='EXACT':indices[sid].append(i)
+   self.table_counts={t:len(values) for t,values in pending[2].items()}
+  else:
+   for sid,i in db.execute("SELECT substance_id,cuma_index FROM substance_reconciliation WHERE resolution_status='EXACT'"):indices[sid].append(i)
+   self.table_counts={t:db.execute('SELECT count(*) FROM '+t).fetchone()[0] for t in ('substance_identity','substance_alias','substance_identifier','substance_structure','substance_reconciliation')}
+  self.row_reuse={'canonical_rows_from_this_construction':reuse}
   self.timings['database_read']=perf_counter()-started;started=perf_counter()
   if after_canonical_insert is None:
    self.sqlite_integrity=db.execute('PRAGMA integrity_check').fetchall()
@@ -107,7 +131,7 @@ class RegistrySnapshot:
    candidate=CanonicalCandidate(sid,name,graph,provenance,'DEFINED_MULTICOMPONENT_COMPOSITION' if d and d['components']>1 else 'DISCRETE_MOLECULAR')
    self.entries[sid]=dict(candidate=candidate,descriptor=d,aliases=sorted(aliases[sid]),identifiers=identifiers[sid],structures=structures[sid],issues=issues,status=status)
   self.timings['snapshot_materialization']=perf_counter()-started
-  self.descriptor_cache={'hits':cache.hits,'misses':cache.misses} if cache else {'status':'UNAVAILABLE'}
+  self.descriptor_cache={'hits':cache.hits,'misses':cache.misses,'memory_hits':getattr(cache,'memory_hits',0)} if cache else {'status':'UNAVAILABLE'}
   if cache:
    try:cache.close()
    except Exception:pass

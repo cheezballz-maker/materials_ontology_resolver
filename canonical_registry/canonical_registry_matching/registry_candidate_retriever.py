@@ -21,9 +21,14 @@ class RegistryRetriever:
   for sid,r in registry.entries.items():
    for t,v in r['identifiers']:self.identifiers[(t,v)].add(sid)
    for n in [r['candidate'].preferred_name,*r['aliases']]:self.names[normalize_name(n)].add(sid)
+  self._chemical_routes_ready=False
+ def _chemical_routes(self):
+  if self._chemical_routes_ready:return
+  for sid,r in self.registry.entries.items():
    d=r['descriptor']
    if d:
     self.graphs[d['smiles']].add(sid);self.constitutions[connectivity(d['smiles'])].add(sid);self.formulas[d['formula']].add(sid)
+  self._chemical_routes_ready=True
  def retrieve(self,incoming,source,policy=None):
   policy=(policy or RetrievalPolicy()).validate();self.registry.assert_unchanged();routes=defaultdict(list)
   def add(ids,route,value,qualification):
@@ -33,6 +38,7 @@ class RegistryRetriever:
   graph=source.get('graph_view') or incoming.retrieval_hypothesis
   if graph:
    try:
+    self._chemical_routes()
     d=describe(graph)
     add(self.identifiers[('InChIKey',d['inchikey'])],'FULL_INCHIKEY',d['inchikey'],'VALIDATED_GRAPH_DERIVED_RETRIEVAL_ONLY')
     add(self.graphs[d['smiles']],'EXPLICIT_GRAPH_SERIALIZATION',d['smiles'],'CANDIDATE_ONLY_FULL_COMPARISON_REQUIRED')

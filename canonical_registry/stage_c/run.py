@@ -56,10 +56,14 @@ def run(directory, *, create=False, limit=None, replay_count=0, v2=False, v3=Fal
         safety_baseline=False, expansion=False, checkpoint_only=False, expansion_phase=1, v4=False, controls_only=False,
         v5=False):
     begin = perf_counter()
+    scope_documents = None
     if v5:
         from .evaluation.v5 import prepare
         v4 = True
         phase = prepare(directory, expansion_phase, create=create, checkpoint_only=checkpoint_only)
+        if create or read(directory / "manifest.json").get("source_referent_verification"):
+            from .evaluation.referent_safety import frozen_documents
+            scope_documents, scope_seal = frozen_documents()
     if v4 and (expansion or safety_baseline or (create and checkpoint_only)):
         raise ValueError("Stage C v4 requires its own isolated fixture and safety policy")
     if controls_only and (not v4 or checkpoint_only):
@@ -173,6 +177,10 @@ def run(directory, *, create=False, limit=None, replay_count=0, v2=False, v3=Fal
                     manifest["v5_seal_path"] = phase["seal_path"]
                     manifest["v5_fresh_end"] = phase["end"]
                     manifest["policies"]["stereo_binding"] = file_digest(Path(__file__).parent / "evaluation/stereo_binding.py")
+                    if scope_documents is not None:
+                        manifest["source_referent_verification"] = scope_seal
+                        manifest["policies"]["source_referent_verification"] = file_digest(
+                            Path(__file__).with_name("referent_verification.py"))
                     rows = [r for r in rows if r["group"] != "fresh"] + [{**stereo, "group": "historical_control"}] + [
                         r for r in rows if r["group"] == "fresh"
                     ][phase["start"]:phase["end"]]
@@ -251,7 +259,7 @@ def run(directory, *, create=False, limit=None, replay_count=0, v2=False, v3=Fal
                         from .evaluation.stereo_binding import StereoSpeciesBinding
                         lookup = StereoSpeciesBinding(lookup, evaluator, operational_refs, bridge.opsin)
                     return SourceIdentitySafety(lookup, evaluator, operational_refs, form_gate=v4,
-                                                name_parser=bridge.opsin if v4 else None)
+                                                name_parser=bridge.opsin if v4 else None, scope_documents=scope_documents)
             return lookup
 
         engine = StageC(permit, concepts, evaluator, authority,

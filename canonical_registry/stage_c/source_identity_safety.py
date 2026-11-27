@@ -164,13 +164,14 @@ def form_evidence(source, graph, receipt, specification, identifiers, scopes, na
 class SourceIdentitySafety:
     """Re-evaluate scoped evidence before the existing matching/write path."""
 
-    def __init__(self, lookup, evaluator, references, *, form_gate=False, name_parser=None):
+    def __init__(self, lookup, evaluator, references, *, form_gate=False, name_parser=None, scope_documents=None):
         self.lookup = lookup
         self.evaluator = evaluator
         self.authorities = lookup.authorities
         self.references = references
         self.form_gate = form_gate
         self.name_parser = name_parser
+        self.scope_documents = scope_documents
 
     def evaluate(self, source, candidates, total, *, authority_source=False):
         decision, receipt, diagnostics = self.lookup.evaluate(source, candidates, total, authority_source=authority_source)
@@ -185,6 +186,7 @@ class SourceIdentitySafety:
         identifiers = []
         reasons = []
         specification = None
+        original_link = None
         form = {"assessment": "FORM_SCOPE_UNESTABLISHED"} if self.form_gate else None
         version = FORM_VERSION if self.form_gate else VERSION
         if decision["eligibility"] == "CANDIDATE_READY":
@@ -192,6 +194,13 @@ class SourceIdentitySafety:
             specification = exact_scope_specification(evidence, graph)
             if decision["evidence_pathway"] == "A_DIRECT_STRUCTURE" and authority_source:
                 specification = specification or "QUALIFIED_NATIVE_WHOLE_STRUCTURE"
+            if self.scope_documents is not None:
+                from .referent_verification import original_exact_form_link, original_whole_structure
+
+                direct = original_whole_structure(evidence, decision)
+                original_link = original_exact_form_link(evidence, decision)
+                if direct:
+                    specification = specification or direct.claim_id
             if any(r["category"] != "SCOPE_UNESTABLISHED" for r in scopes):
                 reasons.append("SOURCE_DEFINITION_SCOPE_CONFLICT")
             if not authority_source and not specification and any("obligation" in r for r in scopes):
@@ -204,6 +213,9 @@ class SourceIdentitySafety:
                 reasons.append("SOURCE_IDENTIFIER_SCOPE_AMBIGUOUS")
             if self.form_gate and decision["resolution_pathway"] == "SUBSTANCE":
                 form.update(form_evidence(source, graph, receipt, specification, identifiers, scopes, self.name_parser))
+                if original_link:
+                    form["positive_form_basis"] = {"kind": "ORIGINAL_QUALIFIED_EXACT_FORM_RELATIONSHIP",
+                                                  "claim": original_link.claim_id}
                 if "SOURCE_IDENTIFIER_STRUCTURE_CONFLICT" in reasons:
                     form["assessment"] = "IDENTITY_CONFLICT"
                 elif any(r["category"] == "MULTIPLE_POSSIBLE_CHEMICAL_FORMS" for r in scopes):
@@ -222,11 +234,29 @@ class SourceIdentitySafety:
                 form["assessment"] = "MULTIPLE_FORMS_PLAUSIBLE"
         proof = {"version": version, "source_revision": evidence.source_revision, "scope_observations": scopes,
                  "identifier_observations": identifiers, "whole_specification_claim": specification,
-                 "positive_binding": receipt and receipt["assertion_type"], "proposed_graph": decision["specificity"],
+                 "positive_binding": (receipt and receipt["assertion_type"]) or
+                 ("ORIGINAL_QUALIFIED_EXACT_FORM_RELATIONSHIP" if original_link else None) or
+                 ("ORIGINAL_WHOLE_STRUCTURE" if self.scope_documents is not None and specification else None),
+                 "proposed_graph": decision["specificity"],
                  "scope": "EXACT_MOLECULAR_REFERENT" if not reasons and decision["eligibility"] == "CANDIDATE_READY"
                  and decision["resolution_pathway"] == "SUBSTANCE" else "SCOPE_UNESTABLISHED", "reasons": reasons}
         if self.form_gate:
             proof["chemical_form"] = form
+        if self.scope_documents is not None:
+            from .referent_verification import verify_referent
+
+            packet = verify_referent(source, decision, receipt, proof, documents=self.scope_documents,
+                                     name_parser=self.name_parser)
+            proof["source_referent_verification"] = packet
+            if (decision["eligibility"] == "CANDIDATE_READY" and decision["resolution_pathway"] == "SUBSTANCE"
+                    and packet["assessment"] != "EXACT"):
+                reasons.append(packet["reason"])
+                proof["scope"] = "SCOPE_UNESTABLISHED"
+            elif receipt and packet["assessment"] == "EXACT" and (
+                    not packet["designation_scope_verified"] or not packet.get("canonical_alias_eligible", True)):
+                # A source graph can identify the referent while the original
+                # designation remains unverified as an exact chemical alias.
+                receipt["supporting_source_evidence"]["binding_value"] = None
         if reasons:
             claim = Claim("source-safety:" + digest(proof), "DEFINITION", digest(proof), "SCOPE_UNESTABLISHED",
                           evidence.referent, version, (), evidence.source_reference, "source identity assessment",

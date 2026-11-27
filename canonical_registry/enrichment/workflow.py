@@ -284,3 +284,4 @@ class Enrichment:
             return
         result.update(outcome="EQUIVALENT_CONCEPT" if matches else "NEW_CONCEPT_CANDIDATE",
                       concept_id=matches[0] if matches else None, commit_eligible=True)
+

@@ -1,0 +1,339 @@
+{
+  "included": [
+    "canonical_registry_matching\\matching_tests.py",
+    "canonical_substance_creation\\safety_tests.py",
+    "chemical_concept_registry\\test_alignment.py",
+    "chemical_concept_registry\\test_registry.py",
+    "chemical_concept_registry\\test_v11.py",
+    "chemical_correspondence_hardening\\stereo_regression_tests.py",
+    "chemical_resolution_improvements\\test_corrections.py",
+    "enrichment\\test_qualification.py",
+    "enrichment\\test_workflow.py",
+    "identity_reconciliation\\test_reconciliation.py",
+    "matching_optimization\\test_optimization.py",
+    "nomenclature_semantic_integration\\test_semantic_adapter.py",
+    "nsc002_experiment\\architecture_B\\nsc002_tests\\test_nsc002.py",
+    "nsc_architecture_experiment\\architecture_A\\tests\\test_adapter.py",
+    "nsc_architecture_experiment\\architecture_B\\tests\\test_interpreter.py",
+    "nsc_architecture_experiment\\shared\\test_semantic_and_graph.py",
+    "operation_semantic_poc\\test_graph_correspondence.py",
+    "operation_semantic_poc\\test_operation_controls.py",
+    "real_world_normalization\\warehouse_tests.py",
+    "real_world_validation\\test_assessment.py",
+    "source_aware_substitution_poc\\test_common_parent_probe.py",
+    "source_aware_substitution_poc\\test_development.py",
+    "source_candidate_correspondence\\test_correspondence.py",
+    "source_candidate_correspondence\\test_isotope_comparison.py",
+    "source_evidence_adapters\\test_adapters.py",
+    "stage_d\\scalability_audit\\test_audit.py",
+    "stereochemical_enrichment\\test_enrichment.py",
+    "test_composition_constraints.py",
+    "test_comptox.py",
+    "test_deterministic_form_safety.py",
+    "test_evidence_model.py",
+    "test_evidence_retrieval.py",
+    "test_forms.py",
+    "test_grounding_remediation.py",
+    "test_name_interpretation.py",
+    "test_nomenclature_diagnostics.py",
+    "test_provider_correspondence.py",
+    "test_provider_qualification.py",
+    "test_registry.py",
+    "test_scope_capability.py",
+    "test_semantic_hook.py",
+    "test_source_form.py",
+    "test_stereo_propagation.py",
+    "test_systematic_notation.py"
+  ],
+  "excluded": [
+    {
+      "path": "authoritative_lookup\\test_lookup.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "canonical_registry_matching\\test_indexing.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "charge_dimension_evidence\\test_charge_evidence.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "cosing_pilot\\test_pilot.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    },
+    {
+      "path": "cosing_pilot\\test_readiness.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    },
+    {
+      "path": "cosing_pilot\\test_stage_b_closure.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    },
+    {
+      "path": "cosing_pilot\\test_stage_b_handoff.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    },
+    {
+      "path": "cosing_pilot\\test_stage_b_v1.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    },
+    {
+      "path": "cosing_pilot\\test_stage_b_v2.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    },
+    {
+      "path": "cosing_pilot\\test_stage_b_v3.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    },
+    {
+      "path": "deterministic_form_remediation\\baseline\\test_evidence_retrieval.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "deterministic_form_remediation\\baseline\\test_forms.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "deterministic_form_remediation\\baseline\\test_source_form.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "evidence_scope_remediation\\baseline_implementation\\test_composition_constraints.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "evidence_scope_remediation\\baseline_implementation\\test_evidence_retrieval.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "evidence_scope_remediation\\baseline_implementation\\test_forms.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "evidence_scope_remediation\\baseline_implementation\\test_grounding_remediation.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "evidence_scope_remediation\\baseline_implementation\\test_name_interpretation.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "evidence_scope_remediation\\baseline_implementation\\test_registry.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "evidence_scope_remediation\\baseline_implementation\\test_source_form.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "evidence_scope_remediation\\baseline_implementation\\test_stereo_propagation.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "evidence_scope_remediation\\baseline_implementation\\test_systematic_notation.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "evidence_upgrade\\baseline\\test_forms.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "evidence_upgrade\\baseline\\test_registry.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "grounding_remediation\\baseline_implementation\\test_composition_constraints.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "grounding_remediation\\baseline_implementation\\test_evidence_retrieval.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "grounding_remediation\\baseline_implementation\\test_forms.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "grounding_remediation\\baseline_implementation\\test_name_interpretation.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "grounding_remediation\\baseline_implementation\\test_registry.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "grounding_remediation\\baseline_implementation\\test_source_form.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "grounding_remediation\\baseline_implementation\\test_stereo_propagation.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "grounding_remediation\\baseline_implementation\\test_systematic_notation.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "identity_sufficiency\\test_contract.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "ingredient_equivalence\\test_equivalence.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    },
+    {
+      "path": "ingredient_equivalence\\test_evidence.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    },
+    {
+      "path": "nomenclature_interpretation\\test_coverage.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    },
+    {
+      "path": "nomenclature_interpretation\\test_framework.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    },
+    {
+      "path": "nomenclature_semantic_integration\\poc_bundle\\test_trace.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_correspondence_remediation\\baseline\\test_composition_constraints.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_correspondence_remediation\\baseline\\test_comptox.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_correspondence_remediation\\baseline\\test_evidence_model.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_correspondence_remediation\\baseline\\test_evidence_retrieval.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_correspondence_remediation\\baseline\\test_forms.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_correspondence_remediation\\baseline\\test_grounding_remediation.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_correspondence_remediation\\baseline\\test_name_interpretation.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_correspondence_remediation\\baseline\\test_provider_qualification.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_correspondence_remediation\\baseline\\test_registry.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_correspondence_remediation\\baseline\\test_scope_capability.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_correspondence_remediation\\baseline\\test_source_form.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_correspondence_remediation\\baseline\\test_stereo_propagation.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_correspondence_remediation\\baseline\\test_systematic_notation.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "provider_qualification\\baseline\\test_evidence_model.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "source_form_upgrade_attempt_1\\implementation_snapshot\\test_evidence_retrieval.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "source_form_upgrade_attempt_1\\implementation_snapshot\\test_source_form.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "source_form_upgrade_attempt_2\\implementation_snapshot\\test_evidence_retrieval.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "source_form_upgrade_attempt_2\\implementation_snapshot\\test_source_form.py",
+      "reason": "immutable historical implementation"
+    },
+    {
+      "path": "stage_c\\evaluation\\test_nomenclature_binding.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "stage_c\\evaluation\\test_positive_recovery.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "stage_c\\evaluation\\test_referent_verification.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "stage_c\\evaluation\\test_source_identity_safety.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "stage_c\\evaluation\\test_stage_c.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "stage_c\\evaluation\\test_v3.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "stage_c\\evaluation\\test_v4_form.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "stage_c\\evaluation\\test_v5_stereo.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "stage_d\\ontology_conformance_v1\\test_conformance.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "stage_d\\tests\\test_chebi_full.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "stage_d\\tests\\test_expansion.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "stage_d\\tests\\test_integration.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "stage_d\\tests\\test_reliability_instrumentation.py",
+      "reason": "separate core gate"
+    },
+    {
+      "path": "substance_explorer\\chemical_review\\tests\\test_review.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    },
+    {
+      "path": "substance_explorer\\tests\\test_explorer.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    },
+    {
+      "path": "substance_explorer\\tests\\test_registry_access.py",
+      "reason": "unrelated UI/ingredient interpretation or equivalence suite"
+    }
+  ],
+  "note": "Architecture A/B, NSC001/002 and operation semantics retained; no historical baseline test file edited."
+}

@@ -8,6 +8,7 @@ from time import perf_counter
 from canonical_registry.identity_sufficiency.contract import digest
 from canonical_registry.chemical_concept_registry.identity_contract import supported_definition
 from canonical_registry.authoritative_lookup.lookup import IdentityLookup, normalize
+from .form_assertion import FormQualificationError, qualified_form
 from adapter_registry import AdaptedRecord
 from chemical_input_policy import authorize
 from correspondence_models import IncomingConcept
@@ -20,7 +21,7 @@ from source_concept_models import SourceConcept, SourceRevision, canonical
 VERSION = "stage-c-chemical-resolution-v1"
 
 
-def _adapt(source, decision, receipt):
+def _adapt(source, decision, receipt, *, form_assertion=None):
     evidence = source.evidence
     graph = decision["specificity"]
     key = SourceConcept(evidence.source_reference.partition(":")[0], source.record_type,
@@ -54,7 +55,8 @@ def _adapt(source, decision, receipt):
     revision = SourceRevision(evidence.source_revision, {"source_evidence": asdict(evidence),
         "record_type": source.record_type, "names": source.names, "definition": source.definition,
         "identifiers": source.identifiers, "graph_signatures": source.graph_signatures})
-    return AdaptedRecord(key, revision, MatchingInput(incoming, evidence.designation, evidence_origin=VERSION))
+    return AdaptedRecord(key, revision, MatchingInput(incoming, evidence.designation, evidence_origin=VERSION,
+                                                       form_assertion=form_assertion or {}))
 
 
 class StageC:
@@ -89,6 +91,12 @@ class StageC:
         tick = perf_counter()
         decision, receipt, evaluated = self.lookup.evaluate(source, candidates, total, authority_source=authority_source)
         scope_seconds = decision.pop("source_identity_safety_seconds", None)
+        form_assertion = {}
+        if decision["eligibility"] == "CANDIDATE_READY" and decision["resolution_pathway"] == "SUBSTANCE":
+            try:
+                form_assertion = qualified_form(source, decision, receipt)
+            except FormQualificationError as exc:
+                decision = {**decision, "eligibility": "REVIEW_HOLD", "reasons": [str(exc)]}
         result = {"source": source_key, "referent": evidence.referent, "revision": evidence.source_revision,
                   "designation": evidence.designation, "source_evidence": asdict(evidence),
                   "candidate_total": total, "candidates": evaluated, "eligibility": decision, "receipt": receipt,
@@ -96,6 +104,8 @@ class StageC:
                       "qualification_seconds": perf_counter() - tick}}
         if scope_seconds is not None:
             result["timings"]["source_identity_safety_seconds"] = scope_seconds
+        if form_assertion:
+            result["qualified_form_assertion"] = form_assertion
 
         def save(db, creation=None):
             previous = db.execute("SELECT request_digest,result_json FROM stage_c_request WHERE source_key=?",
@@ -137,7 +147,7 @@ class StageC:
 
         if decision["eligibility"] == "CANDIDATE_READY":
             if decision["resolution_pathway"] == "SUBSTANCE":
-                normalized = _adapt(source, decision, receipt)
+                normalized = _adapt(source, decision, receipt, form_assertion=form_assertion)
                 self.creation._execute(normalized, "stage-c:" + request,
                                        retrieval_policy=RetrievalPolicy(max_candidates=750), finalize=save,
                                        failure_injector=failure_injector)

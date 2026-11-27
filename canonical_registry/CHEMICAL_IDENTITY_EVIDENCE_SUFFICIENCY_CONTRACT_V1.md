@@ -8,6 +8,12 @@ Source adapters preserve the original designation, field value, record revision,
 
 ## Required evidence
 
+Systematic chemical names follow applicable IUPAC nomenclature. OPSIN is the current computational interpreter, not the authority defining ontology identity; parser version and artifact provenance belong to evidence receipts. Successful parsing supplies an interpretation and establishes neither whole-source correspondence nor canonical admission.
+
+Source-specific designations retain their domain meaning in source adapters and source concepts. Authoritative, revision-bound correspondence evidence may establish `mapsToSubstance` without changing the internal systematic interpretation. A designation with a different systematic meaning must not be published as a global Substance Alias. The existing Substance/ChemicalConcept registries and their mapping relationships are sufficient; no separate source relationship registry is introduced.
+
+The Materials Ontology defines identities and permissible relationships; the resolver executes those policies. RDKit and InChI characterize and compare graphs. Source adapters qualify original assertions and domain terminology. The ontology remains independent of OPSIN or any other software package. This clarification adds no ontology axioms or admission scope.
+
 | Dimension | Required evidence |
 | --- | --- |
 | Specificity | A strictly valid molecular representation with sufficient applicable identity dimensions. Preserve constitution, isotope labels, explicit charge, protonation, radicals, stereochemistry, fixed-H form and every component. |

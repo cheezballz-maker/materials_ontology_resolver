@@ -13,7 +13,10 @@ from rdkit import Chem
 from chemistry import parse
 
 ROOT=Path(__file__).resolve().parent
-DEFAULT_JAR=ROOT.parent/'opsin-master/opsin-cli/target/opsin-cli-3.0-SNAPSHOT-jar-with-dependencies.jar'
+LEGACY_JAR=ROOT.parent/'opsin-master/opsin-cli/target/opsin-cli-3.0-SNAPSHOT-jar-with-dependencies.jar'
+# Validated, explicitly versioned retained-parent extension. The original
+# installation remains intact; receipts retain artifact name and full SHA256.
+DEFAULT_JAR=ROOT/'stage_d/ontology_conformance_v1/artifacts/opsin-3.0-resolver-lanostane-v1.jar'
 
 class Bridge:
     def __init__(self,jar=DEFAULT_JAR,timeout=10,*,build_directory=None):

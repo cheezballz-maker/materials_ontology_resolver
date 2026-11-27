@@ -80,6 +80,17 @@ def test_whole_multicomponent_definition_keeps_every_component():
     assert a["eligibility"]=="CANDIDATE_READY" and a["specificity"]["components"]==2
 
 
+def test_proton_projection_requires_explicit_graph_fixed_h_and_official_agreement():
+    acetate = direct("CC(=O)[O-]")
+    ready = evaluate(acetate)
+    assert ready["eligibility"] == "CANDIDATE_READY"
+    assert ready["representation_warning"]["verified_fixed_h_round_trip"]
+    projection = replace(acetate, kind="INCHI", value=ready["specificity"]["inchi"])
+    assert evaluate(projection)["reasons"] == ["INCHI_WARNING_REQUIRES_REVIEW"]
+    bad = Evaluator(lambda g: {**official(g), "agrees": False}).evaluate(packet(acetate))
+    assert bad["reasons"] == ["OFFICIAL_INCHI_UNCONFIRMED"]
+
+
 def test_partial_chemical_concept_requires_explicit_source_scope():
     stereo = claim("stereo","STEREO_SCOPE","EXPLICITLY_UNSPECIFIED",("SPECIFICATION","REFERENT"))
     open_graph = direct("CC(O)C(=O)O")

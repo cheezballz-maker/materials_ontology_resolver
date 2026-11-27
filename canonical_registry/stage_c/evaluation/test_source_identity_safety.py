@@ -115,7 +115,7 @@ def test_profiling_is_not_part_of_replay_evidence(monkeypatch):
     monkeypatch.setitem(workflow.StageC.process.__globals__, "connect_creation", lambda _: Checkpoint())
     fingerprints = []
 
-    def adapt(s, decision, receipt):
+    def adapt(s, decision, receipt, *, form_assertion=None):
         fingerprints.append(decision.copy())
         return None
 

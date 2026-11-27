@@ -148,6 +148,11 @@ def verify(directory):
                 if v4 and row["status"] == "RESOLVED_SUBSTANCE" and (
                         scope.get("chemical_form", {}).get("assessment") != "EXACT_FORM_ESTABLISHED"):
                     issues.append(["MISSING_EXACT_FORM_PROOF", row["source"]])
+                if manifest.get("source_referent_verification") and row["status"] == "RESOLVED_SUBSTANCE":
+                    verification = scope.get("source_referent_verification", {})
+                    if (verification.get("assessment") != "EXACT" or verification.get("source_revision") != row["revision"]
+                            or not verification.get("basis")):
+                        issues.append(["WHOLE_REFERENT_PROOF_MISSING", row["source"]])
             if receipt and receipt["receipt_sha256"] != digest({k:v for k,v in receipt.items() if k != "receipt_sha256"}):
                 issues.append(["RECEIPT_DIGEST", row["source"]])
             if row["status"] == "RESOLVED_CHEMICAL_CONCEPT":
@@ -173,6 +178,9 @@ def verify(directory):
     splits = [sorted(ids) for ids in authoritative_targets.values() if len(ids) > 1]
     for source_key, target, alias, receipt_digest in alias_rows:
         row = next(r for r in decisions if r["source"] == source_key)
+        if manifest.get("source_referent_verification") and not row["eligibility"]["source_identity_safety"][
+                "source_referent_verification"]["designation_scope_verified"]:
+            issues.append(["UNVERIFIED_WHOLE_REFERENT_ALIAS", source_key])
         if target != row.get("target") or alias != row["designation"].strip() or (
             not row["receipt"] or row["receipt"]["receipt_sha256"] != receipt_digest
         ):

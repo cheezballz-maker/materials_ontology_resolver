@@ -157,6 +157,22 @@ class Evaluator:
             warnings.discard("Omitted undefined stereo")
         elif partial or any(c.identity_scope=="MOLECULAR_PARTIAL" for _,c in links):
             return finish("REVIEW_HOLD",("SOURCE_PARTIAL_SCOPE_CONTRADICTS_GRAPH",),scope=WHOLE)
+        projection_notes = {}
+        if warnings == {"Proton(s) added/removed"} and any(c.kind == "SMILES" for c in structural):
+            # The explicit graph carries the proton/charge sites. A Standard
+            # InChI warning cannot itself specify these, and its projection
+            # may regenerate neutral fragments. Check the unnormalized form.
+            try:
+                recovered = describe(g["fixed_h_inchi"], "inchi")
+                if structure_signature(recovered) == structure_signature(g):
+                    warnings.clear()
+                    projection_notes["representation_warning"] = {
+                        "code": "STANDARD_INCHI_PROTON_PROJECTION",
+                        "verified_fixed_h_round_trip": True,
+                        "original_warning": g["inchi_warning"],
+                    }
+            except (ValueError, RuntimeError):
+                pass
         if warnings:
             return finish("REVIEW_HOLD",("INCHI_WARNING_REQUIRES_REVIEW",),scope=WHOLE,warnings=sorted(warnings))
         k = structure_signature(g)
@@ -174,4 +190,4 @@ class Evaluator:
                       supporting_claim_ids=sorted({c.claim_id for c in structural+partial} | {c.claim_id for _,c in links}),
                       specificity={**{key:g[key] for key in ("smiles","fixed_h_inchi","inchi","inchikey","formula",
                           "charge","components","stereo","isotopes","radicals")},"partial_definition":definition},
-                      official_validation=proof)
+                      official_validation=proof, **projection_notes)
