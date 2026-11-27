@@ -83,8 +83,21 @@ def fixture_path(path):
     path = path.resolve()
     if path.parent != FIXTURES.resolve() or not re.fullmatch(r"[a-zA-Z0-9_-]+\.sqlite", path.name):
         raise PermissionError("ONLY_POC_FIXTURE_PATHS_ALLOWED")
-    if path.exists() and (path.stat().st_nlink != 1 or any(os.path.samefile(path, p) for p in SOURCES)):
+    try:
+        fixture_stat = path.stat()
+    except FileNotFoundError:
+        return path
+    if fixture_stat.st_nlink != 1:
         raise PermissionError("SHARED_FILE_REJECTED")
+    for source in SOURCES:
+        try:
+            source_stat = source.stat()
+        except FileNotFoundError:
+            # A desktop may omit a historical registry. An absent path
+            # cannot identify an existing shared file.
+            continue
+        if os.path.samestat(fixture_stat, source_stat):
+            raise PermissionError("SHARED_FILE_REJECTED")
     return path
 
 

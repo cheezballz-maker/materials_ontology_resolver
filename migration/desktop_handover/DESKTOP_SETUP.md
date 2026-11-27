@@ -73,7 +73,7 @@ For a portable regression subset, use the previously validated public source tes
 
 ```powershell
 $TestTemp = Join-Path $ProjectRoot "$Handover\frozen\pytest-$([guid]::NewGuid())"
-& $Py -B -X utf8 -m pytest -q --basetemp $TestTemp canonical_registry/stage_d/tests/test_reliability_instrumentation.py canonical_registry/stage_d/inci_coverage_evidence_acquisition/test_correspondence.py
+& $Py -B -X utf8 -m pytest -q --basetemp $TestTemp migration/desktop_handover/test_portability.py canonical_registry/stage_d/tests/test_reliability_instrumentation.py canonical_registry/stage_d/inci_coverage_evidence_acquisition/test_correspondence.py
 ```
 
 Preparation stops after validation. Stage E2 requires separate execution authorization.
