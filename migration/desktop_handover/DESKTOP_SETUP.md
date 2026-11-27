@@ -72,7 +72,8 @@ Use `--include-recommended` with validation to require every recommended checksu
 For a portable regression subset, use the previously validated public source tests shown below. Historical suites that reference earlier frozen data may require the matching original experiment artifacts.
 
 ```powershell
-& $Py -B -X utf8 -m pytest -q canonical_registry/stage_d/tests/test_reliability_instrumentation.py canonical_registry/stage_d/inci_coverage_evidence_acquisition/test_correspondence.py
+$TestTemp = Join-Path $ProjectRoot "$Handover\frozen\pytest-$([guid]::NewGuid())"
+& $Py -B -X utf8 -m pytest -q --basetemp $TestTemp canonical_registry/stage_d/tests/test_reliability_instrumentation.py canonical_registry/stage_d/inci_coverage_evidence_acquisition/test_correspondence.py
 ```
 
 Preparation stops after validation. Stage E2 requires separate execution authorization.
