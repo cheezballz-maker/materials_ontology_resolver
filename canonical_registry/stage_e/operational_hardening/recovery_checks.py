@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 from unittest.mock import patch
+import psutil
 
 from canonical_registry.stage_d.sustained_scalability_10000 import recovery
 from canonical_registry.stage_d.sustained_scalability_10000.lease import FileLease
@@ -61,6 +62,8 @@ def own(path, plan):
 def interrupted_driver(path):
     plan = [recovery.item('interrupt'), recovery.item('next')]
     with own(path, plan) as (queue, _):
+        driver = psutil.Process()
+        atomic(path.parent / 'driver_identity.json', {'pid': driver.pid, 'started': driver.create_time()})
         queue.reconstruct()
         # A parent will kill this driver after observing the real commit and
         # before this worker returns from the commit hook.
@@ -139,6 +142,7 @@ def test_all():
         stop_at = time.monotonic() + 120
         found = False
         journal = path.parent / 'execution.jsonl'
+        driver = None
         try:
             while time.monotonic() < stop_at and process.poll() is None:
                 if journal.exists() and '"phase": "AFTER_COMMIT"' in journal.read_text(encoding='utf8'):
@@ -146,7 +150,18 @@ def test_all():
                     break
                 time.sleep(.05)
             assert found, driver_log.read_text(encoding='utf8')
+            identity = read(path.parent / 'driver_identity.json')
+            launcher = psutil.Process(process.pid)
+            candidate = psutil.Process(identity['pid'])
+            assert abs(candidate.create_time() - identity['started']) < .001
+            # Windows venv Python can launch the actual interpreter as a child.
+            # Kill the confirmed lock owner and leave its worker for recovery.
+            assert candidate.pid == launcher.pid or candidate in launcher.children(recursive=True)
+            driver = candidate
         finally:
+            if driver is not None:
+                driver.kill()
+                driver.wait(timeout=15)
             if process.poll() is None:
                 process.kill()
             process.wait(timeout=15)
